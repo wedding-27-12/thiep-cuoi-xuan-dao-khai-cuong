@@ -66,8 +66,15 @@
     }
   }
 
+  /** Bìa đang chờ tên khách: chỉ mở khi tên đã tải xong (hoặc không có slug). */
+  function guestGateClosed() {
+    const root = document.documentElement;
+    return root.classList.contains("guest-expected") && !root.classList.contains("guest-ready");
+  }
+
   function openInvitation() {
     if (!opening || opening.classList.contains("is-open")) return;
+    if (guestGateClosed()) return;
     opening.classList.add("is-open");
     opening.style.pointerEvents = "none";
     document.body.classList.remove("locked");
@@ -193,13 +200,48 @@
   const guestSlug = getGuestSlug();
   const guestBox = $("#openingGuest");
   const guestNameEl = $("#openingGuestName");
+  const openingHint = $("#openingHint");
 
-  if (guestSlug && guestBox && guestNameEl) {
-    loadGuestName(guestSlug).then((name) => {
-      if (!name) return;
-      guestNameEl.textContent = name;
+  function unlockGuestGate() {
+    document.documentElement.classList.remove("guest-expected");
+    document.documentElement.classList.add("guest-ready");
+    if (openBtn) {
+      openBtn.disabled = false;
+      openBtn.removeAttribute("aria-disabled");
+      openBtn.removeAttribute("aria-busy");
+    }
+    if (opening) opening.removeAttribute("aria-busy");
+    if (openingHint) openingHint.textContent = "Chạm để mở thiệp và bật nhạc";
+  }
+
+  if (!guestSlug) {
+    // Không có slug: bìa mở được ngay, không chờ gì cả.
+    if (guestGateClosed()) unlockGuestGate();
+  } else if (guestBox && guestNameEl) {
+    if (guestGateClosed()) {
+      // Giữ chỗ tên khách và khoá nút mở thiệp cho tới khi tải xong.
+      if (openBtn) {
+        openBtn.disabled = true;
+        openBtn.setAttribute("aria-disabled", "true");
+        openBtn.setAttribute("aria-busy", "true");
+      }
+      if (opening) opening.setAttribute("aria-busy", "true");
+      if (openingHint) openingHint.textContent = "Đang tải tên khách mời…";
       guestBox.hidden = false;
+    }
+
+    loadGuestName(guestSlug).then((name) => {
+      if (name) {
+        guestNameEl.textContent = name;
+        guestBox.hidden = false;
+        document.documentElement.classList.add("guest-named");
+      } else {
+        guestBox.hidden = true;
+      }
+      unlockGuestGate();
     });
+  } else {
+    unlockGuestGate();
   }
 
   /* =====================================================

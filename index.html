@@ -11,7 +11,8 @@
 <meta property="og:image" content="assets/img/cover.jpg">
 <meta name="theme-color" content="#2e2820">
 <script>
-  /* Link cá nhân hóa /index.html/<slug> hoặc /<slug>: đặt base để CSS, JS, ảnh tải đúng. */
+  /* Link cá nhân hóa /index.html/<slug> hoặc /<slug>: đặt base để CSS, JS, ảnh tải đúng,
+     đồng thời giữ chỗ cho tên khách ngay từ lần vẽ đầu để bìa không bị nhảy. */
   (function () {
     var path = window.location.pathname;
     var lower = path.toLowerCase();
@@ -32,11 +33,54 @@
       base.href = baseHref || "/";
       document.head.appendChild(base);
     }
+
+    // Slug khách mời: ?khach=, #slug, /index.html/<slug> hoặc /<slug>
+    var slug = "";
+    var params = new URLSearchParams(window.location.search);
+    slug = (params.get("khach") || params.get("guest") || params.get("to") || "").trim();
+
+    if (!slug) {
+      var hash = window.location.hash.replace(/^#\/?/, "").trim();
+      if (hash && hash.indexOf("=") === -1) slug = hash;
+    }
+
+    if (!slug) {
+      var parts = path.split("/").filter(function (part) { return part.length > 0; });
+      var pageAt = -1;
+      for (var i = 0; i < parts.length; i++) {
+        if (/^index\.html?$/i.test(parts[i])) { pageAt = i; break; }
+      }
+      if (pageAt > -1 && parts[pageAt + 1]) {
+        slug = parts[pageAt + 1];
+      } else {
+        var tail = parts[parts.length - 1];
+        if (tail && !/\.html?$/i.test(tail)) slug = tail;
+      }
+    }
+
+    try { slug = decodeURIComponent(slug); } catch (err) { /* giữ nguyên */ }
+    window.__guestSlug = slug;
+    if (slug) document.documentElement.classList.add("guest-expected");
+
+    // Nếu main.js không tải được, mở khoá bìa sau 10 giây để khách không bị kẹt.
+    window.setTimeout(function () {
+      if (!document.documentElement.classList.contains("guest-expected")) return;
+      var btn = document.getElementById("openInvite");
+      if (btn) {
+        btn.disabled = false;
+        btn.removeAttribute("aria-busy");
+        btn.removeAttribute("aria-disabled");
+      }
+      var hint = document.getElementById("openingHint");
+      if (hint) hint.textContent = "Chạm để mở thiệp và bật nhạc";
+      document.documentElement.classList.remove("guest-expected");
+      document.documentElement.classList.add("guest-ready");
+    }, 10000);
   })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f1e7'/%3E%3Cpath d='M32 50s-14-8.4-14-18a8 8 0 0 1 14-5.3A8 8 0 0 1 46 32c0 9.6-14 18-14 18z' fill='%23a8894f'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="assets/img/cover.jpg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261213h">
+<link rel="stylesheet" href="assets/css/style.css?v=20261213l">
 <noscript>
   <style>
     .opening { display: none !important; }
@@ -69,7 +113,7 @@
         <button class="seal-btn" id="openInvite" type="button">
           <span class="seal-text">Mở thiệp</span>
         </button>
-        <p class="opening-hint">Chạm để mở thiệp và bật nhạc</p>
+        <p class="opening-hint" id="openingHint" aria-live="polite">Chạm để mở thiệp và bật nhạc</p>
       </div>
     </div>
   </div>
@@ -106,7 +150,7 @@
       <div class="wrap">
         <p class="kicker kicker-long" data-reveal>Trân trọng kính mời Quý khách<br>tới dự tiệc mừng Lễ Thành Hôn của</p>
         <h2 class="invite-names" data-reveal>
-          Xuân Đào <span class="amp">&amp;</span> Khai Cường
+          <span>Xuân Đào</span> <span class="amp">&amp;</span> <span>Khai Cường</span>
         </h2>
         <div class="ornament" data-reveal><span></span><i></i><span></span></div>
 
@@ -421,7 +465,7 @@
   <footer class="footer">
     <p>Thiệp cưới online · Xuân Đào &amp; Khai Cường</p>
     <p class="footer-small">Made with <span aria-hidden="true">♥</span> for our special day</p>
-    <p class="footer-credit">Nhạc nền: <a href="https://archive.org/details/Voice055_201809" target="_blank" rel="noopener">You Raise Me Up — piano cover</a></p>
+    <p class="footer-credit">Nhạc nền: <span>You Raise Me Up</span> · 55 giây</p>
   </footer>
 
   <!-- nhạc nền -->
@@ -459,6 +503,6 @@
 </div>
 
 <script src="assets/js/qrcode.min.js"></script>
-<script src="assets/js/main.js?v=20261213h"></script>
+<script src="assets/js/main.js?v=20261213l"></script>
 </body>
 </html>

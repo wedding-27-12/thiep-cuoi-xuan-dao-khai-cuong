@@ -332,6 +332,32 @@ button { -webkit-tap-highlight-color: transparent; }
   text-transform: uppercase;
   color: var(--muted);
 }
+/* Đang tải tên khách: khoá nút mở thiệp, giữ chỗ để bìa không bị nhảy */
+html.guest-expected:not(.guest-ready) .seal-btn {
+  cursor: progress;
+  pointer-events: none;
+  filter: grayscale(.2) brightness(.9);
+}
+html.guest-expected:not(.guest-ready) .seal-btn::after {
+  animation: none;
+  opacity: .3;
+}
+html.guest-expected:not(.guest-ready) .opening-guest-name #openingGuestName {
+  display: inline-block;
+  min-width: 112px;
+  height: 1em;
+  margin-bottom: .18em;
+  vertical-align: bottom;
+  border-radius: 3px;
+  opacity: .6;
+  background-image: linear-gradient(100deg, rgba(168, 137, 79, .12) 25%, rgba(168, 137, 79, .34) 50%, rgba(168, 137, 79, .12) 75%);
+  background-size: 220% 100%;
+  animation: guestShimmer 1.3s linear infinite;
+}
+@keyframes guestShimmer {
+  from { background-position: 130% 0; }
+  to { background-position: -130% 0; }
+}
 @keyframes sealPulse {
   0% { transform: scale(.96); opacity: .8; }
   70% { transform: scale(1.16); opacity: 0; }
@@ -519,6 +545,7 @@ button { -webkit-tap-highlight-color: transparent; }
   letter-spacing: .02em;
 }
 .invite-names .amp { font-size: .9em; }
+.invite-names span { white-space: nowrap; }
 .lead {
   max-width: 33ch;
   margin: 26px auto 0;
@@ -565,10 +592,10 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .family-parents {
   font-family: var(--font-display);
-  font-size: clamp(13px, 3.55vw, 14.5px);
+  font-size: clamp(10px, 3.05vw, 14.5px);
   line-height: 1.62;
   color: #4a3f2f;
-  letter-spacing: 0;
+  letter-spacing: -.01em;
   text-wrap: balance;
 }
 .family-addr {
@@ -579,6 +606,7 @@ button { -webkit-tap-highlight-color: transparent; }
   text-wrap: balance;
 }
 .family-and {
+  position: relative;
   align-self: center;
   text-align: center;
   display: grid;
@@ -586,6 +614,10 @@ button { -webkit-tap-highlight-color: transparent; }
   overflow: visible;
 }
 .family-and span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   font-family: var(--font-script);
   font-size: 20px;
   color: var(--gold);
@@ -1096,7 +1128,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .rsvp-bg {
   position: absolute;
   inset: 0;
-  background: url("../img/gallery-16.jpg") center 30% / cover no-repeat;
+  background: url("../img/gallery-02.jpg") center 28% / cover no-repeat;
   opacity: .32;
   transform: scale(1.02);
 }
